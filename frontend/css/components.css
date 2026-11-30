@@ -1,0 +1,131 @@
+
+   Formulários
+
+.campo {
+  margin-bottom: var(--esp-4);
+}
+
+.campo label {
+  display: block;
+  margin-bottom: var(--esp-1);
+  font-size: var(--fonte-pequena);
+  font-weight: 500;
+  color: var(--cor-texto);
+}
+
+.campo input {
+  width: 100%;
+  padding: var(--esp-2) var(--esp-3);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  background: var(--cor-superficie);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.campo input:focus {
+  outline: none;
+  border-color: var(--cor-primaria);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+.campo input:disabled {
+  background: var(--cor-fundo);
+  cursor: not-allowed;
+}
+
+
+   Botões
+
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--esp-2);
+  width: 100%;
+  padding: var(--esp-2) var(--esp-4);
+  border: 1px solid transparent;
+  border-radius: var(--raio);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s, opacity 0.15s;
+}
+
+.botao--primario {
+  background: var(--cor-primaria);
+  color: #fff;
+}
+
+.botao--primario:hover:not(:disabled) {
+  background: var(--cor-primaria-hover);
+}
+
+.botao--secundario {
+  background: transparent;
+  border-color: var(--cor-borda);
+  color: var(--cor-texto);
+}
+
+.botao--secundario:hover:not(:disabled) {
+  background: var(--cor-fundo);
+}
+
+.botao:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+
+   Mensagem de erro
+
+.mensagem-erro {
+  display: none;
+  padding: var(--esp-2) var(--esp-3);
+  margin-bottom: var(--esp-4);
+  border: 1px solid var(--cor-erro);
+  border-radius: var(--raio);
+  background: var(--cor-erro-fundo);
+  color: var(--cor-erro);
+  font-size: var(--fonte-pequena);
+}
+
+.mensagem-erro.visivel {
+  display: block;
+}
+
+
+   Cabeçalho do dashboard
+
+.cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--esp-4) var(--esp-6);
+  border-bottom: 1px solid var(--cor-borda);
+  background: var(--cor-superficie);
+}
+
+.cabecalho h1 {
+  font-size: var(--fonte-grande);
+  margin: 0;
+}
+
+.cabecalho .botao {
+  width: auto;
+}
+
+
+   Conteúdo do dashboard
+
+.conteudo {
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: var(--esp-8) var(--esp-6);
+}
+
+.conteudo h2 {
+  margin-bottom: var(--esp-2);
+}
+
+.conteudo p {
+  color: var(--cor-texto-suave);
+}

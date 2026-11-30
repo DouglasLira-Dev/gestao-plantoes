@@ -1,0 +1,119 @@
+
+   Reset básico
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
+  color: var(--cor-texto);
+  background: var(--cor-fundo);
+  min-height: 100vh;
+}
+
+img, svg {
+  display: block;
+  max-width: 100%;
+}
+
+button, input, select, textarea {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: var(--cor-primaria);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+
+   Variáveis
+
+:root {
+  /* Cores */
+  --cor-primaria: #2563eb;
+  --cor-primaria-hover: #1d4ed8;
+  --cor-texto: #111827;
+  --cor-texto-suave: #6b7280;
+  --cor-fundo: #f9fafb;
+  --cor-superficie: #ffffff;
+  --cor-borda: #e5e7eb;
+  --cor-erro: #dc2626;
+  --cor-erro-fundo: #fef2f2;
+  --cor-sucesso: #16a34a;
+
+  /* Espaçamentos */
+  --esp-1: 0.25rem;
+  --esp-2: 0.5rem;
+  --esp-3: 0.75rem;
+  --esp-4: 1rem;
+  --esp-6: 1.5rem;
+  --esp-8: 2rem;
+
+  /* Tipografia */
+  --fonte-pequena: 0.875rem;
+  --fonte-media: 1rem;
+  --fonte-grande: 1.25rem;
+  --fonte-titulo: 1.75rem;
+
+  /* Bordas */
+  --raio: 0.5rem;
+  --sombra: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+
+   Tipografia
+
+h1 { font-size: var(--fonte-titulo); font-weight: 700; }
+h2 { font-size: var(--fonte-grande); font-weight: 600; }
+h3 { font-size: var(--fonte-media); font-weight: 600; }
+
+p { margin-bottom: var(--esp-3); }
+
+
+   Layout de autenticação (tela centralizada)
+
+.tela-auth {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: var(--esp-4);
+}
+
+.cartao-auth {
+  width: 100%;
+  max-width: 24rem;
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  box-shadow: var(--sombra);
+  padding: var(--esp-8);
+}
+
+.cartao-auth h1 {
+  margin-bottom: var(--esp-6);
+  text-align: center;
+}
+
+.cartao-auth__rodape {
+  margin-top: var(--esp-6);
+  text-align: center;
+  font-size: var(--fonte-pequena);
+  color: var(--cor-texto-suave);
+}
