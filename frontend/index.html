@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gestão de Plantões</title>
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/components.css" />
+</head>
+<body>
+  <main class="tela-auth">
+    <section class="cartao-auth">
+      <h1>Gestão de Plantões</h1>
+
+      <div id="mensagem-erro" class="mensagem-erro" role="alert" aria-live="polite"></div>
+
+      <form id="form-login" novalidate>
+        <div class="campo">
+          <label for="email">E-mail</label>
+          <input type="email" id="email" name="email" autocomplete="email" required />
+        </div>
+
+        <div class="campo">
+          <label for="senha">Senha</label>
+          <input type="password" id="senha" name="senha" autocomplete="current-password" required />
+        </div>
+
+        <button type="submit" class="botao botao--primario">Entrar</button>
+      </form>
+
+      <p class="cartao-auth__rodape">
+        Não tem conta? <a href="registro.html">Cadastre-se</a>
+      </p>
+    </section>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    // Se já está autenticado, vai direto para o dashboard.
+    // (A sessão real é validada no dashboard; aqui é só um atalho de UX.)
+    if (isAutenticado()) {
+      window.location.href = "dashboard.html";
+    }
+  </script>
+  <script src="js/login.js"></script>
+</body>
+</html>

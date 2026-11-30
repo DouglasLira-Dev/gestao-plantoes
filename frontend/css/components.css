@@ -1,5 +1,5 @@
 
-   Formulários
+  /* Formulários */
 
 .campo {
   margin-bottom: var(--esp-4);
@@ -34,7 +34,7 @@
 }
 
 
-   Botões
+  /* Botões */
 
 .botao {
   display: inline-flex;
@@ -75,7 +75,7 @@
 }
 
 
-   Mensagem de erro
+   /* Mensagem de erro */
 
 .mensagem-erro {
   display: none;
@@ -93,7 +93,7 @@
 }
 
 
-   Cabeçalho do dashboard
+   /* Cabeçalho do dashboard */
 
 .cabecalho {
   display: flex;
@@ -114,7 +114,7 @@
 }
 
 
-   Conteúdo do dashboard
+  /*Conteúdo do dashboard */
 
 .conteudo {
   max-width: 64rem;

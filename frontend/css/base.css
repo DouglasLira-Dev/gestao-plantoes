@@ -1,5 +1,5 @@
 
-   Reset básico
+  /* Reset básico */
 
 *,
 *::before,
@@ -42,7 +42,7 @@ a:hover {
 }
 
 
-   Variáveis
+  /* Variáveis */
 
 :root {
   /* Cores */
@@ -77,7 +77,7 @@ a:hover {
 }
 
 
-   Tipografia
+  /* Tipografia */
 
 h1 { font-size: var(--fonte-titulo); font-weight: 700; }
 h2 { font-size: var(--fonte-grande); font-weight: 600; }
@@ -86,7 +86,7 @@ h3 { font-size: var(--fonte-media); font-weight: 600; }
 p { margin-bottom: var(--esp-3); }
 
 
-   Layout de autenticação (tela centralizada)
+  /* Layout de autenticação (tela centralizada) */
 
 .tela-auth {
   display: flex;
