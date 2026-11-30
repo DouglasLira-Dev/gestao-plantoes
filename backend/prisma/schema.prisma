@@ -1,0 +1,135 @@
+// Schema Prisma — Gestão de Plantões
+//
+// Banco: SQLite local (dev).
+// Migração futura para PostgreSQL: trocar o `provider` abaixo para "postgresql"
+// e ajustar DATABASE_URL no .env.
+//
+// Valores monetários são armazenados como Int em CENTAVOS (evita float).
+// Campos `preferencias` são JSON serializado (String) por compatibilidade
+// com SQLite; ao migrar para PostgreSQL podem virar Json.
+//
+// Enums: o conector SQLite (Prisma 5.x) NÃO suporta `enum` nativo.
+// Por isso os campos que seriam enums são String, com os valores válidos
+// documentados abaixo. A validação fica no service (Zod).
+//
+//   Vinculo.tipo_escala:
+//     "DOZE_POR_TRINTA_E_SEIS" | "DOZE_POR_SESSENTA" | "PERSONALIZADA"
+//   Plantao.tipo:
+//     "DIURNO" | "NOTURNO"
+//   Plantao.status:
+//     "PREVISTO" | "REALIZADO" | "CANCELADO"
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================
+// Usuário
+// ============================================================
+
+model Usuario {
+  id            String   @id @default(cuid())
+  nome          String
+  email         String   @unique
+  senha_hash    String   @map("senha_hash")
+  criado_em     DateTime @default(now()) @map("criado_em")
+  atualizado_em DateTime @updatedAt @map("atualizado_em")
+
+  configuracao  ConfiguracaoUsuario?
+  refreshTokens RefreshToken[]
+  vinculos      Vinculo[]
+
+  @@map("usuarios")
+}
+
+// ============================================================
+// Configuração do usuário (1:1 com Usuario)
+// ============================================================
+
+model ConfiguracaoUsuario {
+  id            String   @id @default(cuid())
+  usuario_id    String   @unique @map("usuario_id")
+  // JSON serializado (ex.: { "tema": "dark", "notificacoes": true })
+  preferencias  String?  @default("{}")
+  criado_em     DateTime @default(now()) @map("criado_em")
+  atualizado_em DateTime @updatedAt @map("atualizado_em")
+
+  usuario Usuario @relation(fields: [usuario_id], references: [id], onDelete: Cascade)
+
+  @@map("configuracoes_usuario")
+}
+
+// ============================================================
+// Refresh Token (N tokens por usuário — rotação e multi-dispositivo)
+// ============================================================
+
+model RefreshToken {
+  id         String   @id @default(cuid())
+  usuario_id String   @map("usuario_id")
+  // Armazenamos o HASH (sha256) do token, nunca o valor em claro.
+  token_hash String   @unique @map("token_hash")
+  expira_em  DateTime @map("expira_em")
+  revogado   Boolean  @default(false)
+  criado_em  DateTime @default(now()) @map("criado_em")
+
+  usuario Usuario @relation(fields: [usuario_id], references: [id], onDelete: Cascade)
+
+  @@index([usuario_id])
+  @@index([expira_em])
+  @@map("refresh_tokens")
+}
+
+// ============================================================
+// Vínculo (local de trabalho do usuário)
+// ============================================================
+
+model Vinculo {
+  id                     String   @id @default(cuid())
+  usuario_id             String   @map("usuario_id")
+  nome_local             String   @map("nome_local")
+  // "DOZE_POR_TRINTA_E_SEIS" | "DOZE_POR_SESSENTA" | "PERSONALIZADA"
+  tipo_escala            String   @map("tipo_escala")
+  valor_plantao_centavos Int      @map("valor_plantao_centavos")
+  carga_horaria          Int      @map("carga_horaria") // horas por plantão
+  ativo                  Boolean  @default(true)
+  criado_em              DateTime @default(now()) @map("criado_em")
+  atualizado_em          DateTime @updatedAt @map("atualizado_em")
+
+  usuario  Usuario   @relation(fields: [usuario_id], references: [id], onDelete: Restrict)
+  plantoes Plantao[]
+
+  @@index([usuario_id])
+  @@index([usuario_id, ativo])
+  @@map("vinculos")
+}
+
+// ============================================================
+// Plantão (instância concreta gerada a partir de um vínculo)
+// ============================================================
+
+model Plantao {
+  id               String   @id @default(cuid())
+  vinculo_id       String   @map("vinculo_id")
+  data_hora_inicio DateTime @map("data_hora_inicio")
+  duracao_horas    Int      @map("duracao_horas")
+  // "DIURNO" | "NOTURNO"
+  tipo             String   @map("tipo")
+  // "PREVISTO" | "REALIZADO" | "CANCELADO"
+  status           String   @default("PREVISTO")
+  valor_centavos   Int      @map("valor_centavos")
+  observacoes      String?
+  criado_em        DateTime @default(now()) @map("criado_em")
+  atualizado_em    DateTime @updatedAt @map("atualizado_em")
+
+  vinculo Vinculo @relation(fields: [vinculo_id], references: [id], onDelete: Cascade)
+
+  @@index([vinculo_id])
+  @@index([data_hora_inicio])
+  @@index([status])
+  @@map("plantoes")
+}
