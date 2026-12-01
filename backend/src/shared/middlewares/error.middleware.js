@@ -7,11 +7,11 @@ const env = require('../../config/env');
  */
 // eslint-disable-next-line no-unused-vars
 function errorMiddleware(err, req, res, next) {
-  // Erros de domínio: { code, message, status }
+  // Erros de domínio: { code, message, status } (+ detalhes opcional)
   if (err && err.code && err.status) {
-    return res.status(err.status).json({
-      error: { code: err.code, message: err.message },
-    });
+    const corpo = { code: err.code, message: err.message };
+    if (err.detalhes) corpo.detalhes = err.detalhes;
+    return res.status(err.status).json({ error: corpo });
   }
 
   // ZodError (fallback — validações em camadas profundas)
