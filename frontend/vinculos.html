@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meus vínculos — Gestão de Plantões</title>
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/components.css" />
+</head>
+<body>
+  <div class="pagina">
+    <header class="pagina__cabecalho">
+      <h1>Meus vínculos</h1>
+      <div class="pagina__cabecalho-acoes">
+        <a class="botao botao--secundario" href="dashboard.html">Voltar ao dashboard</a>
+        <button id="botao-novo" class="botao botao--primario" type="button">Novo vínculo</button>
+      </div>
+    </header>
+
+    <main class="pagina__conteudo">
+      <div id="mensagem-global" class="mensagem-global" role="alert" aria-live="polite"></div>
+
+      <label class="filtro">
+        <input type="checkbox" id="filtro-ativos" checked />
+        Mostrar apenas ativos
+      </label>
+
+      <div id="lista-vinculos"></div>
+    </main>
+  </div>
+
+  <!-- Modal de criação/edição -->
+  <dialog id="modal-vinculo" class="modal">
+    <div class="modal__conteudo">
+      <div class="modal__cabecalho">
+        <h2 id="modal-titulo">Novo vínculo</h2>
+      </div>
+
+      <div id="modal-erro" class="mensagem-erro" role="alert" aria-live="polite"></div>
+
+      <form id="form-vinculo" novalidate>
+        <div class="campo">
+          <label for="nome">Nome do local</label>
+          <input type="text" id="nome" name="nome" required />
+        </div>
+
+        <div class="campo">
+          <label for="tipo_escala">Tipo de escala</label>
+          <select id="tipo_escala" name="tipo_escala" required>
+            <option value="X12_36">12x36</option>
+            <option value="X12_60">12x60</option>
+            <option value="PERSONALIZADA">Personalizada</option>
+          </select>
+        </div>
+
+        <div id="campos-personalizada" class="linha-campos" hidden>
+          <div class="campo">
+            <label for="horas_trabalho">Horas de trabalho</label>
+            <input type="number" id="horas_trabalho" name="horas_trabalho" min="1" step="1" />
+          </div>
+          <div class="campo">
+            <label for="horas_descanso">Horas de descanso</label>
+            <input type="number" id="horas_descanso" name="horas_descanso" min="1" step="1" />
+          </div>
+        </div>
+
+        <div class="linha-campos">
+          <div class="campo">
+            <label for="data_ancora">Data âncora</label>
+            <input type="date" id="data_ancora" name="data_ancora" required />
+          </div>
+          <div class="campo">
+            <label for="hora_inicio">Hora de início</label>
+            <input type="time" id="hora_inicio" name="hora_inicio" required />
+          </div>
+        </div>
+
+        <div class="campo">
+          <label for="valor_plantao">Valor por plantão (R$)</label>
+          <input type="text" id="valor_plantao" name="valor_plantao" inputmode="decimal" placeholder="0,00" required />
+        </div>
+
+        <div class="campo">
+          <label>
+            <input type="checkbox" id="ativo" name="ativo" checked />
+            Ativo
+          </label>
+        </div>
+
+        <div class="modal__acoes">
+          <button type="button" id="botao-cancelar" class="botao botao--secundario">Cancelar</button>
+          <button type="submit" id="botao-salvar" class="botao botao--primario">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/vinculos.js"></script>
+</body>
+</html>
