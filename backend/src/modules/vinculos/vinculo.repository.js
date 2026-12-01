@@ -57,15 +57,23 @@ async function excluirPlantoesNaoRealizados(vinculoId) {
 
 /**
  * Exclusão real: apaga plantões não realizados e o vínculo, em transação.
- * Se qualquer uma falhar, nada é persistido.
- * Retorna { plantoesRemovidos: count, vinculoRemovido: boolean }.
+ *
+ * IMPORTANTE: o cascade `onDelete: Cascade` do Prisma no SQLite NÃO é
+ * confiável dentro de transações interativas — plantões realizados podem
+ * sobrar. Por isso apagamos explicitamente TODOS os plantões do vínculo
+ * antes de apagar o vínculo.
+ *
+ * O service só chama esta função quando NÃO há plantões realizados
+ * (verificado antes via contarPlantoesRealizados). A defesa extra aqui
+ * evita lixo órfão caso a regra mude ou o banco seja manipulado.
+ *
+ * Retorna { plantoesRemovidos: count, vinculoRemovido: true }.
  */
 async function excluirComPlantoesNaoRealizados(vinculoId) {
   return prisma.$transaction(async (tx) => {
     const removidos = await tx.plantao.deleteMany({
-      where: { vinculo_id: vinculoId, status: { not: 'REALIZADO' } },
+      where: { vinculo_id: vinculoId },
     });
-    await tx.plantao.deleteMany({ where: { vinculo_id: vinculoId } });
     await tx.vinculo.delete({ where: { id: vinculoId } });
     return { plantoesRemovidos: removidos.count, vinculoRemovido: true };
   });
