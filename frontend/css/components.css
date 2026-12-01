@@ -360,3 +360,73 @@ dialog.modal::backdrop {
     grid-template-columns: 1fr;
   }
 }
+
+
+  /* Menu de navegação compartilhado */
+
+#menu {
+  min-height: 3.5rem; /* reserva para evitar flash/salto */
+}
+
+.menu {
+  background: var(--cor-superficie);
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.menu__lista {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+  list-style: none;
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 0 var(--esp-6);
+  height: 3.5rem;
+}
+
+.menu__lista li {
+  display: flex;
+  align-items: center;
+}
+
+.menu__lista a {
+  display: inline-block;
+  padding: var(--esp-2) var(--esp-3);
+  color: var(--cor-texto-suave);
+  font-weight: 500;
+  border-bottom: 2px solid transparent;
+  text-decoration: none;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.menu__lista a:hover {
+  color: var(--cor-texto);
+  text-decoration: none;
+}
+
+.menu__lista a.ativo {
+  color: var(--cor-primaria);
+  border-bottom-color: var(--cor-primaria);
+}
+
+.menu__sair {
+  margin-left: auto;
+}
+
+.menu__sair .botao {
+  width: auto;
+  padding: var(--esp-1) var(--esp-3);
+  font-size: var(--fonte-pequena);
+}
+
+/* Em telas muito pequenas, deixa o menu quebrar */
+@media (max-width: 30rem) {
+  .menu__lista {
+    flex-wrap: wrap;
+    height: auto;
+    padding: var(--esp-2) var(--esp-4);
+  }
+  .menu__sair {
+    margin-left: 0;
+  }
+}
