@@ -13,7 +13,7 @@
 // documentados abaixo. A validação fica no service (Zod).
 //
 //   Vinculo.tipo_escala:
-//     "DOZE_POR_TRINTA_E_SEIS" | "DOZE_POR_SESSENTA" | "PERSONALIZADA"
+//     "X12_36" | "X12_60" | "PERSONALIZADA"
 //   Plantao.tipo:
 //     "DIURNO" | "NOTURNO"
 //   Plantao.status:
@@ -89,16 +89,24 @@ model RefreshToken {
 // ============================================================
 
 model Vinculo {
-  id                     String   @id @default(cuid())
-  usuario_id             String   @map("usuario_id")
-  nome_local             String   @map("nome_local")
-  // "DOZE_POR_TRINTA_E_SEIS" | "DOZE_POR_SESSENTA" | "PERSONALIZADA"
-  tipo_escala            String   @map("tipo_escala")
-  valor_plantao_centavos Int      @map("valor_plantao_centavos")
-  carga_horaria          Int      @map("carga_horaria") // horas por plantão
-  ativo                  Boolean  @default(true)
-  criado_em              DateTime @default(now()) @map("criado_em")
-  atualizado_em          DateTime @updatedAt @map("atualizado_em")
+  id             String   @id @default(cuid())
+  usuario_id     String   @map("usuario_id")
+  nome           String
+  // "X12_36" | "X12_60" | "PERSONALIZADA"
+  tipo_escala    String   @map("tipo_escala")
+  // Para X12_36 → 12; X12_60 → 12; PERSONALIZADA → valor informado
+  horas_trabalho Int      @map("horas_trabalho")
+  // Para X12_36 → 36; X12_60 → 60; PERSONALIZADA → valor informado
+  horas_descanso Int      @map("horas_descanso")
+  // Data/hora de referência para o cálculo das ocorrências do mês
+  data_ancora    DateTime @map("data_ancora")
+  // "HH:mm" — hora de início do plantão
+  hora_inicio    String   @map("hora_inicio")
+  // Valor em CENTAVOS
+  valor_plantao  Int      @map("valor_plantao")
+  ativo          Boolean  @default(true)
+  criado_em      DateTime @default(now()) @map("criado_em")
+  atualizado_em  DateTime @updatedAt @map("atualizado_em")
 
   usuario  Usuario   @relation(fields: [usuario_id], references: [id], onDelete: Restrict)
   plantoes Plantao[]
