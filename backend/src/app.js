@@ -8,6 +8,7 @@ const authRoutes = require('./modules/auth/auth.routes');
 const errorMiddleware = require('./shared/middlewares/error.middleware');
 const vinculoRoutes = require('./modules/vinculos/vinculo.routes');
 const plantaoRoutes = require('./modules/plantoes/plantao.routes');
+const financeiroRoutes = require('./modules/financeiro/financeiro.routes');
 
 const app = express();
 
@@ -40,6 +41,7 @@ app.use(express.static(path.join(__dirname, '../../frontend')));
 app.use('/api/auth', authRoutes);
 app.use('/api/vinculos', vinculoRoutes);
 app.use('/api/plantoes', plantaoRoutes);
+app.use('/api/financeiro', financeiroRoutes);
 
 
 // 404 para rotas de API não encontradas
