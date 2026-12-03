@@ -11,8 +11,9 @@
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
     "prisma:studio": "prisma studio",
-    "test": "node --test",
-    "test:escalas": "node --test tests/escalas"
+    "test": "node --test --test-concurrency=1 tests/integration",
+    "test:escalas": "node --test tests/escalas",
+    "pretest": "cross-env NODE_ENV=test dotenv -e .env.test -- prisma migrate deploy"
   },
   "dependencies": {
     "@prisma/client": "^5.22.0",
@@ -25,7 +26,10 @@
     "zod": "^3.24.1"
   },
   "devDependencies": {
+    "cross-env": "^7.0.3",
+    "dotenv-cli": "^7.4.4",
     "nodemon": "^3.1.9",
-    "prisma": "^5.22.0"
+    "prisma": "^5.22.0",
+    "supertest": "^7.0.0"
   }
 }
