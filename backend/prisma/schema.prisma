@@ -91,24 +91,35 @@ model RefreshToken {
 // ============================================================
 
 model Vinculo {
-  id             String   @id @default(cuid())
-  usuario_id     String   @map("usuario_id")
-  nome           String
-  // "X12_36" | "X12_60" | "PERSONALIZADA"
-  tipo_escala    String   @map("tipo_escala")
-  // Para X12_36 → 12; X12_60 → 12; PERSONALIZADA → valor informado
-  horas_trabalho Int      @map("horas_trabalho")
-  // Para X12_36 → 36; X12_60 → 60; PERSONALIZADA → valor informado
-  horas_descanso Int      @map("horas_descanso")
-  // Data/hora de referência para o cálculo das ocorrências do mês
-  data_ancora    DateTime @map("data_ancora")
-  // "HH:mm" — hora de início do plantão
-  hora_inicio    String   @map("hora_inicio")
-  // Valor em CENTAVOS
-  valor_plantao  Int      @map("valor_plantao")
-  ativo          Boolean  @default(true)
-  criado_em      DateTime @default(now()) @map("criado_em")
-  atualizado_em  DateTime @updatedAt @map("atualizado_em")
+  id          String @id @default(cuid())
+  usuario_id  String @map("usuario_id")
+  nome        String
+  tipo_escala String @map("tipo_escala")
+
+  // X12_36 / X12_60 → obrigatórios (12/36 ou 12/60)
+  // PERSONALIZADA → null (usa hora_inicio + hora_fim)
+  horas_trabalho Int? @map("horas_trabalho")
+  horas_descanso Int? @map("horas_descanso")
+
+  // Para TODOS os tipos: hora de início e fim do plantão.
+  // Em X12_*, hora_fim é derivada (hora_inicio + horas_trabalho).
+  // Em PERSONALIZADA, hora_fim é explícita.
+  hora_inicio String  @map("hora_inicio")
+  hora_fim    String? @map("hora_fim")
+
+  data_ancora DateTime @map("data_ancora")
+
+  // Apenas para PERSONALIZADA:
+  // - dias_semana: JSON array de 0..6 (0=domingo). Ex.: "[1,3]" = seg e qua.
+  // - datas_especificas: JSON array de "YYYY-MM-DD". Ex.: '["2026-12-03"]'.
+  // Apenas um dos dois é usado por vez (o outro fica null).
+  dias_semana       String? @map("dias_semana")
+  datas_especificas String? @map("datas_especificas")
+
+  valor_plantao Int      @map("valor_plantao")
+  ativo         Boolean  @default(true)
+  criado_em     DateTime @default(now()) @map("criado_em")
+  atualizado_em DateTime @updatedAt @map("atualizado_em")
 
   usuario  Usuario   @relation(fields: [usuario_id], references: [id], onDelete: Restrict)
   plantoes Plantao[]
@@ -123,27 +134,31 @@ model Vinculo {
 // ============================================================
 
 model Plantao {
-  id               String   @id @default(cuid())
-  vinculo_id       String   @map("vinculo_id")
+  id String @id @default(cuid())
+
+  // Dono do plantão. Sempre preenchido (mesmo para extras avulsos,
+  // que não têm vínculo). Garante isolamento por usuário.
+  usuario_id String @map("usuario_id")
+
+  // Opcional: extra avulso (sem vínculo) tem vinculo_id = null.
+  vinculo_id          String? @map("vinculo_id")
+  vinculo_nome_avulso String? @map("vinculo_nome_avulso")
+
   data_hora_inicio DateTime @map("data_hora_inicio")
-  // Fim absoluto do plantão (essencial para validação de sobreposição).
   data_hora_fim    DateTime @map("data_hora_fim")
   duracao_horas    Int      @map("duracao_horas")
-  // Período do plantão: "DIURNO" | "NOTURNO"
-  tipo             String   @map("tipo")
-  // Origem: "REGULAR" (gerado pela calculadora) | "EXTRA" (lançado manualmente)
-  origem           String   @default("REGULAR")
-  // "PREVISTO" | "REALIZADO" | "CANCELADO"
-  status           String   @default("PREVISTO")
+  tipo             String   @map("tipo") // "DIURNO" | "NOTURNO"
+  origem           String   @default("REGULAR") // "REGULAR" | "EXTRA"
+  status           String   @default("PREVISTO") // "PREVISTO" | "REALIZADO" | "CANCELADO"
   valor_centavos   Int      @map("valor_centavos")
   observacoes      String?
   criado_em        DateTime @default(now()) @map("criado_em")
   atualizado_em    DateTime @updatedAt @map("atualizado_em")
 
-  vinculo Vinculo @relation(fields: [vinculo_id], references: [id], onDelete: Cascade)
+  vinculo Vinculo? @relation(fields: [vinculo_id], references: [id], onDelete: Cascade)
 
-  // Chave do override: um plantão REGULAR por (vínculo, data_hora_inicio).
-  // Extras têm data_hora_inicio diferente (o usuário escolhe).
+  // Unique composta só vale quando vinculo_id não é null.
+  // SQLite não tem "partial unique index" via Prisma, mas o service valida.
   @@unique([vinculo_id, data_hora_inicio])
   @@index([vinculo_id])
   @@index([data_hora_inicio])

@@ -81,11 +81,11 @@ async function carregarVinculos() {
   try {
     const data = await apiFetch("/vinculos?apenasAtivos=true");
     vinculos = data.vinculos || [];
-    elExtraVinculo.innerHTML = vinculos
+    const options = vinculos
       .map((v) => `<option value="${v.id}">${escapeHtml(v.nome)}</option>`)
       .join("");
+    elExtraVinculo.innerHTML = `<option value="">— Avulso (sem vínculo) —</option>${options}`;
   } catch (err) {
-    // Não bloqueia o calendário — só o modal de extra não funciona
     console.error("Erro ao carregar vínculos:", err);
   }
 }
@@ -387,6 +387,7 @@ function abrirModalExtra() {
   elFormExtra.reset();
   elExtraErro.classList.remove("visivel");
   elExtraErro.textContent = "";
+  document.getElementById("campo-vinculo-avulso").hidden = true;
   elModalExtra.showModal();
   elExtraVinculo.focus();
 }
@@ -399,15 +400,19 @@ async function salvarExtra(event) {
   event.preventDefault();
   elExtraErro.classList.remove("visivel");
 
-  const vinculo_id = elExtraVinculo.value;
+  const vinculo_id = elExtraVinculo.value || null;
+  const vinculo_nome_avulso = document.getElementById("extra-vinculo-nome").value.trim() || null;
   const data = elFormExtra.data.value;
   const hora_inicio = elFormExtra.hora_inicio.value;
   const hora_fim = elFormExtra.hora_fim.value;
   const valorTexto = elFormExtra.valor.value;
   const observacoes = elFormExtra.observacoes.value.trim() || undefined;
 
-  if (!vinculo_id || !data || !hora_inicio || !hora_fim || !valorTexto) {
+  if (!data || !hora_inicio || !hora_fim || !valorTexto) {
     return exibirErroExtra("Preencha todos os campos obrigatórios.");
+  }
+  if (!vinculo_id && !vinculo_nome_avulso) {
+    return exibirErroExtra("Selecione um vínculo ou informe o nome do local avulso.");
   }
   const valor_centavos = converterReaisParaCentavos(valorTexto);
   if (Number.isNaN(valor_centavos) || valor_centavos < 0) {
@@ -417,10 +422,10 @@ async function salvarExtra(event) {
   elBotaoSalvarExtra.disabled = true;
   elBotaoSalvarExtra.textContent = "Salvando...";
   try {
-    await apiFetch(`/plantoes/extra`, {
-      method: "POST",
-      body: { vinculo_id, data, hora_inicio, hora_fim, valor_centavos, observacoes },
-    });
+    const body = { data, hora_inicio, hora_fim, valor_centavos, observacoes };
+    if (vinculo_id) body.vinculo_id = vinculo_id;
+    else body.vinculo_nome_avulso = vinculo_nome_avulso;
+    await apiFetch(`/plantoes/extra`, { method: "POST", body });
     fecharModalExtra();
     exibirMensagem("Extra lançado.", "sucesso");
     await carregarMes();
@@ -481,6 +486,10 @@ async function init() {
   document.getElementById("botao-cancelar-extra").addEventListener("click", fecharModalExtra);
   elBotaoFecharDetalhe.addEventListener("click", fecharDetalhe);
   elFormExtra.addEventListener("submit", salvarExtra);
+    elExtraVinculo.addEventListener("change", () => {
+    const avulso = !elExtraVinculo.value;
+    document.getElementById("campo-vinculo-avulso").hidden = !avulso;
+  });
   elSeletorMes.addEventListener("change", (e) => {
     if (e.target.value) {
       mesAtual = e.target.value;

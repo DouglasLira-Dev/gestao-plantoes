@@ -1,13 +1,8 @@
 const { z } = require('zod');
 
 const TIPO_ESCALA_VALORES = ['X12_36', 'X12_60', 'PERSONALIZADA'];
+const HORA_REGEX = /^([01]\d|2[0-3]):[0-5]\d$/;
 
-const horaRegex = /^([01]\d|2[0-3]):[0-5]\d$/;
-
-/**
- * Campos base compartilhados entre criar e atualizar.
- * A validação cruzada (PERSONALIZADA exige horas) fica no superRefine.
- */
 const camposBase = {
   nome: z
     .string({ required_error: 'Nome é obrigatório' })
@@ -18,22 +13,15 @@ const camposBase = {
       message: 'tipo_escala deve ser X12_36, X12_60 ou PERSONALIZADA',
     }),
   }),
-  horas_trabalho: z
-    .number({ invalid_type_error: 'horas_trabalho deve ser número' })
-    .int('horas_trabalho deve ser inteiro')
-    .min(0, 'horas_trabalho deve ser ≥ 0')
-    .optional(),
-  horas_descanso: z
-    .number({ invalid_type_error: 'horas_descanso deve ser número' })
-    .int('horas_descanso deve ser inteiro')
-    .min(0, 'horas_descanso deve ser ≥ 0')
-    .optional(),
+  hora_inicio: z
+    .string({ required_error: 'hora_inicio é obrigatória' })
+    .regex(HORA_REGEX, 'hora_inicio deve estar no formato HH:mm'),
+  hora_fim: z
+    .string({ required_error: 'hora_fim é obrigatória' })
+    .regex(HORA_REGEX, 'hora_fim deve estar no formato HH:mm'),
   data_ancora: z
     .string({ required_error: 'data_ancora é obrigatória' })
     .datetime({ message: 'data_ancora deve ser ISO datetime válida' }),
-  hora_inicio: z
-    .string({ required_error: 'hora_inicio é obrigatória' })
-    .regex(horaRegex, 'hora_inicio deve estar no formato HH:mm'),
   valor_plantao: z
     .number({ invalid_type_error: 'valor_plantao deve ser número' })
     .int('valor_plantao deve ser inteiro (centavos)')
@@ -42,54 +30,83 @@ const camposBase = {
 };
 
 /**
- * Regra cruzada: se PERSONALIZADA, exige horas_trabalho > 0 e horas_descanso > 0.
- * Para X12_36 / X12_60, o service sobrescreve com 12/36 ou 12/60 — não validamos aqui.
+ * Normaliza campos conforme tipo_escala.
+ * - X12_36: horas_trabalho=12, horas_descanso=36.
+ * - X12_60: horas_trabalho=12, horas_descanso=60.
+ * - PERSONALIZADA: horas_trabalho/descanso=null; exige dias_semana OU datas_especificas.
  */
-function aplicarRegraPersonalizada(data, ctx) {
-  if (data.tipo_escala !== 'PERSONALIZADA') return;
-
-  if (!data.horas_trabalho || data.horas_trabalho <= 0) {
+function aplicarRegrasPorTipo(data, ctx) {
+  if (data.tipo_escala === 'X12_36') {
+    data.horas_trabalho = 12;
+    data.horas_descanso = 36;
+    data.dias_semana = null;
+    data.datas_especificas = null;
+    return;
+  }
+  if (data.tipo_escala === 'X12_60') {
+    data.horas_trabalho = 12;
+    data.horas_descanso = 60;
+    data.dias_semana = null;
+    data.datas_especificas = null;
+    return;
+  }
+  // PERSONALIZADA
+  data.horas_trabalho = null;
+  data.horas_descanso = null;
+  const temDias = Array.isArray(data.dias_semana) && data.dias_semana.length > 0;
+  const temDatas = Array.isArray(data.datas_especificas) && data.datas_especificas.length > 0;
+  if (!temDias && !temDatas) {
     ctx.addIssue({
       code: z.ZodIssueCode.custom,
-      path: ['horas_trabalho'],
-      message: 'horas_trabalho > 0 é obrigatório para PERSONALIZADA',
+      path: ['dias_semana'],
+      message: 'Para PERSONALIZADA, informe dias_semana OU datas_especificas',
     });
   }
-  if (!data.horas_descanso || data.horas_descanso <= 0) {
+  if (temDias && temDatas) {
     ctx.addIssue({
       code: z.ZodIssueCode.custom,
-      path: ['horas_descanso'],
-      message: 'horas_descanso > 0 é obrigatório para PERSONALIZADA',
+      path: ['dias_semana'],
+      message: 'Informe apenas dias_semana OU datas_especificas, não ambos',
     });
   }
 }
 
 const criarVinculoSchema = z
-  .object(camposBase)
-  .superRefine(aplicarRegraPersonalizada);
+  .object({
+    ...camposBase,
+    horas_trabalho: z.number().int().min(0).optional(),
+    horas_descanso: z.number().int().min(0).optional(),
+    dias_semana: z.array(z.number().int().min(0).max(6)).optional().nullable(),
+    datas_especificas: z
+      .array(z.string().regex(/^\d{4}-\d{2}-\d{2}$/))
+      .optional()
+      .nullable(),
+  })
+  .superRefine((data, ctx) => aplicarRegrasPorTipo(data, ctx));
 
-/**
- * Atualização: todos os campos opcionais, mas pelo menos um deve estar presente.
- * O superRefine da PERSONALIZADA só roda se tipo_escala vier no payload.
- * (Se não vier, o service busca o vínculo atual e valida lá.)
- */
 const atualizarVinculoSchema = z
   .object({
     nome: camposBase.nome.optional(),
     tipo_escala: camposBase.tipo_escala.optional(),
-    horas_trabalho: camposBase.horas_trabalho,
-    horas_descanso: camposBase.horas_descanso,
-    data_ancora: camposBase.data_ancora.optional(),
     hora_inicio: camposBase.hora_inicio.optional(),
+    hora_fim: camposBase.hora_fim.optional(),
+    data_ancora: camposBase.data_ancora.optional(),
     valor_plantao: camposBase.valor_plantao.optional(),
     ativo: z.boolean().optional(),
+    horas_trabalho: z.number().int().min(0).optional().nullable(),
+    horas_descanso: z.number().int().min(0).optional().nullable(),
+    dias_semana: z.array(z.number().int().min(0).max(6)).optional().nullable(),
+    datas_especificas: z
+      .array(z.string().regex(/^\d{4}-\d{2}-\d{2}$/))
+      .optional()
+      .nullable(),
   })
-  .refine((data) => Object.keys(data).length > 0, {
+  .refine((d) => Object.keys(d).length > 0, {
     message: 'Pelo menos um campo deve ser informado',
   })
   .superRefine((data, ctx) => {
-    if (data.tipo_escala === 'PERSONALIZADA') {
-      aplicarRegraPersonalizada(data, ctx);
+    if (data.tipo_escala) {
+      aplicarRegrasPorTipo(data, ctx);
     }
   });
 
@@ -97,9 +114,6 @@ const atualizarAtivoSchema = z.object({
   ativo: z.boolean({ required_error: 'ativo é obrigatório' }),
 });
 
-/**
- * Reutiliza o padrão do módulo de auth.
- */
 function validar(schema, dados) {
   const resultado = schema.safeParse(dados);
   if (resultado.success) {

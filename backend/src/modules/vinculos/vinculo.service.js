@@ -6,9 +6,6 @@ const {
   validar,
 } = require('./vinculo.validation');
 
-
-// Erros de domínio
-
 function erroDominio(code, message, status = 400, extras = {}) {
   return { code, message, status, ...extras };
 }
@@ -18,160 +15,120 @@ function lancarValidacao(detalhes) {
 }
 
 function lancarNaoEncontrado() {
-  throw erroDominio(
-    'VINCULO_NAO_ENCONTRADO',
-    'Vínculo não encontrado.',
-    404
-  );
+  throw erroDominio('VINCULO_NAO_ENCONTRADO', 'Vínculo não encontrado.', 404);
 }
 
-
-// Helpers internos (não exportados)
-
-
-/**
- * Normaliza horas_trabalho / horas_descanso conforme tipo_escala.
- * - X12_36 → 12 / 36 (sobrescreve)
- * - X12_60 → 12 / 60 (sobrescreve)
- * - PERSONALIZADA → mantém o que veio (já validado > 0)
- */
-function normalizarHoras(tipoEscala, horasTrabalho, horasDescanso) {
-  if (tipoEscala === 'X12_36') {
-    return { horas_trabalho: 12, horas_descanso: 36 };
-  }
-  if (tipoEscala === 'X12_60') {
-    return { horas_trabalho: 12, horas_descanso: 60 };
-  }
-  // PERSONALIZADA
-  return {
-    horas_trabalho: horasTrabalho,
-    horas_descanso: horasDescanso,
-  };
-}
-
-/**
- * Converte data_ancora de string ISO para Date.
- * Lança VALIDACAO se a string for inválida (defesa extra — o Zod já validou
- * formato, mas Date() é quem confirma que é uma data real).
- */
 function converterDataAncora(dataAncora) {
   const d = new Date(dataAncora);
   if (Number.isNaN(d.getTime())) {
-    throw erroDominio(
-      'VALIDACAO',
-      'Dados inválidos.',
-      400,
-      {
-        detalhes: [
-          { campo: 'data_ancora', mensagem: 'data_ancora inválida' },
-        ],
-      }
-    );
+    throw erroDominio('VALIDACAO', 'data_ancora inválida', 400, {
+      detalhes: [{ campo: 'data_ancora', mensagem: 'data_ancora inválida' }],
+    });
   }
   return d;
 }
 
-
-// Serviços públicos
-
+function serializarJSON(valor) {
+  if (valor === null || valor === undefined) return null;
+  return JSON.stringify(valor);
+}
 
 async function listar(usuarioId, { apenasAtivos = false } = {}) {
   return repository.listar(usuarioId, { apenasAtivos });
 }
 
 async function buscarPorId(usuarioId, id) {
-  const vinculo = await repository.buscarPorId(usuarioId, id);
-  if (!vinculo) lancarNaoEncontrado();
-  return vinculo;
+  const v = await repository.buscarPorId(usuarioId, id);
+  if (!v) lancarNaoEncontrado();
+  return v;
 }
 
 async function criar(usuarioId, dados) {
   const v = validar(criarVinculoSchema, dados);
   if (!v.sucesso) lancarValidacao(v.erro);
-
-  const horas = normalizarHoras(
-    v.dados.tipo_escala,
-    v.dados.horas_trabalho,
-    v.dados.horas_descanso
-  );
-
-  const data_ancora = converterDataAncora(v.dados.data_ancora);
+  const d = v.dados;
 
   return repository.criar({
     usuario_id: usuarioId,
-    nome: v.dados.nome,
-    tipo_escala: v.dados.tipo_escala,
-    horas_trabalho: horas.horas_trabalho,
-    horas_descanso: horas.horas_descanso,
-    data_ancora,
-    hora_inicio: v.dados.hora_inicio,
-    valor_plantao: v.dados.valor_plantao,
-    ativo: v.dados.ativo,
+    nome: d.nome,
+    tipo_escala: d.tipo_escala,
+    hora_inicio: d.hora_inicio,
+    hora_fim: d.hora_fim,
+    data_ancora: converterDataAncora(d.data_ancora),
+    valor_plantao: d.valor_plantao,
+    ativo: d.ativo,
+    horas_trabalho: d.horas_trabalho ?? null,
+    horas_descanso: d.horas_descanso ?? null,
+    dias_semana: serializarJSON(d.dias_semana),
+    datas_especificas: serializarJSON(d.datas_especificas),
   });
 }
 
 async function atualizar(usuarioId, id, dados) {
-  // 1. Garante dono e existência.
   const atual = await buscarPorId(usuarioId, id);
-
-  // 2. Valida payload.
   const v = validar(atualizarVinculoSchema, dados);
   if (!v.sucesso) lancarValidacao(v.erro);
+  const d = v.dados;
 
-  // 3. Determina tipo_escala efetivo.
-  const tipoEfetivo = v.dados.tipo_escala ?? atual.tipo_escala;
+  const tipoEfetivo = d.tipo_escala ?? atual.tipo_escala;
+  let horasTrabalho = d.horas_trabalho !== undefined ? d.horas_trabalho : atual.horas_trabalho;
+  let horasDescanso = d.horas_descanso !== undefined ? d.horas_descanso : atual.horas_descanso;
+  let diasSemana = d.dias_semana !== undefined
+    ? d.dias_semana
+    : atual.dias_semana ? JSON.parse(atual.dias_semana) : null;
+  let datasEspecificas = d.datas_especificas !== undefined
+    ? d.datas_especificas
+    : atual.datas_especificas ? JSON.parse(atual.datas_especificas) : null;
 
-  // 4. Normaliza horas conforme tipo efetivo.
-  //    Se o tipo mudou, sobrescreve. Se não, recalcula com as horas atuais
-  //    (que podem ter vindo no payload ou não).
-  const horas = normalizarHoras(
-    tipoEfetivo,
-    v.dados.horas_trabalho ?? atual.horas_trabalho,
-    v.dados.horas_descanso ?? atual.horas_descanso
-  );
-
-  // 5. Monta payload final (só campos que vieram + horas normalizadas).
-  const payload = { ...v.dados, ...horas };
-
-  if (payload.data_ancora !== undefined) {
-    payload.data_ancora = converterDataAncora(payload.data_ancora);
+  if (tipoEfetivo === 'X12_36') {
+    horasTrabalho = 12; horasDescanso = 36;
+    diasSemana = null; datasEspecificas = null;
+  } else if (tipoEfetivo === 'X12_60') {
+    horasTrabalho = 12; horasDescanso = 60;
+    diasSemana = null; datasEspecificas = null;
+  } else if (tipoEfetivo === 'PERSONALIZADA') {
+    horasTrabalho = null; horasDescanso = null;
+    const temDias = Array.isArray(diasSemana) && diasSemana.length > 0;
+    const temDatas = Array.isArray(datasEspecificas) && datasEspecificas.length > 0;
+    if (!temDias && !temDatas) {
+      lancarValidacao([{ campo: 'dias_semana', mensagem: 'informe dias_semana OU datas_especificas' }]);
+    }
+    if (temDias && temDatas) {
+      lancarValidacao([{ campo: 'dias_semana', mensagem: 'informe apenas um dos dois' }]);
+    }
   }
 
-  // 6. Persiste.
+  const payload = {
+    nome: d.nome ?? atual.nome,
+    tipo_escala: tipoEfetivo,
+    hora_inicio: d.hora_inicio ?? atual.hora_inicio,
+    hora_fim: d.hora_fim ?? atual.hora_fim,
+    data_ancora: d.data_ancora ? converterDataAncora(d.data_ancora) : atual.data_ancora,
+    valor_plantao: d.valor_plantao ?? atual.valor_plantao,
+    ativo: d.ativo ?? atual.ativo,
+    horas_trabalho: horasTrabalho,
+    horas_descanso: horasDescanso,
+    dias_semana: serializarJSON(diasSemana),
+    datas_especificas: serializarJSON(datasEspecificas),
+  };
+
   return repository.atualizar(id, payload);
 }
 
 async function atualizarAtivo(usuarioId, id, ativo) {
-  // 1. Garante dono e existência.
   await buscarPorId(usuarioId, id);
-
-  // 2. Valida payload.
   const v = validar(atualizarAtivoSchema, { ativo });
   if (!v.sucesso) lancarValidacao(v.erro);
-
-  // 3. Persiste.
   return repository.atualizarAtivo(id, v.dados.ativo);
 }
 
-/**
- * Exclusão híbrida:
- * - Sem plantões realizados → exclusão real (transação).
- * - Com plantões realizados → soft delete (ativo = false).
- *
- * Retorna { acao: 'EXCLUIDO' | 'INATIVADO', motivo? }.
- */
 async function excluir(usuarioId, id) {
-  // 1. Garante dono e existência.
   await buscarPorId(usuarioId, id);
-
-  // 2. Conta realizados.
   const realizados = await repository.contarPlantoesRealizados(id);
-
   if (realizados === 0) {
     await repository.excluirComPlantoesNaoRealizados(id);
     return { acao: 'EXCLUIDO' };
   }
-
   await repository.atualizarAtivo(id, false);
   return { acao: 'INATIVADO', motivo: 'POSSUI_PLANTOES_REALIZADOS' };
 }

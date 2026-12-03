@@ -63,7 +63,14 @@
       <form id="form-extra" novalidate>
         <div class="campo">
           <label for="extra-vinculo">Vínculo</label>
-          <select id="extra-vinculo" name="vinculo_id" required></select>
+          <select id="extra-vinculo" name="vinculo_id">
+            <option value=""> Sem vínculo </option>
+            <!-- Opções de vínculos serão adicionadas dinamicamente  pelo JavaScript -->
+          </select>
+        </div>
+        <div class="campo" id="campo-vinculo-avulso" hidden>
+          <label for="extra-vinculo-nome">Nome do Local</label>
+          <input type="text" id="extra-vinculo-nome" name="vinculo_nome_avulso" placeholder="Ex.: Hospital XYZ (extra)" />
         </div>
         <div class="linha-campos">
           <div class="campo">

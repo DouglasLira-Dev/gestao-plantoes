@@ -119,7 +119,7 @@ function plantaoCalculadoParaItem(calc, vinculo, fuso) {
     hora_fim: calc.hora_fim,
     data_fim: calc.data_fim,
     valor_centavos: vinculo.valor_plantao,
-    tipo: vinculo.hora_inicio < "12:00" ? "DIURNO" : "NOTURNO",
+    tipo: calc.hora_inicio < "12:00" ? "DIURNO" : "NOTURNO",
     origem: "CALCULADO",
     status: "PREVISTO",
     observacoes: null,
@@ -230,10 +230,14 @@ async function gerarListaConsolidada(usuarioId, mes, fuso, { incluirCancelados =
   const calculados = [];
   for (const v of vinculos) {
     const itens = calcularPlantoesDoMes({
+      tipo_escala: v.tipo_escala,
       data_ancora: v.data_ancora,
       hora_inicio: v.hora_inicio,
       horas_trabalho: v.horas_trabalho,
       horas_descanso: v.horas_descanso,
+      hora_fim: v.hora_fim,
+      dias_semana: v.dias_semana ? JSON.parse(v.dias_semana) : null,
+      datas_especificas: v.datas_especificas ? JSON.parse(v.datas_especificas) : null,
       mes,
       fuso_horario: fuso,
     });
@@ -417,6 +421,7 @@ async function criarOverride(usuarioId, dados) {
 
   // 5. Criar
   return plantaoRepo.criar({
+    usuario_id: usuarioId,
     vinculo_id,
     data_hora_inicio: item.data_hora_inicio,
     data_hora_fim: item.data_hora_fim,
@@ -458,25 +463,31 @@ async function atualizarOverride(usuarioId, id, dados) {
  * O service calcula data_hora_inicio e data_hora_fim absolutos (data_fim = data se hora_fim > hora_inicio; senão data + 1 dia).
  */
 async function criarExtra(usuarioId, dados) {
-  const { vinculo_id, data, hora_inicio, hora_fim, valor_centavos, observacoes } = dados;
+  const {
+    vinculo_id, vinculo_nome_avulso,
+    data, hora_inicio, hora_fim, valor_centavos, observacoes,
+  } = dados;
 
-  if (!vinculo_id || !data || !hora_inicio || !hora_fim || valor_centavos === undefined) {
-    lancarValidacao([{ campo: "geral", mensagem: "vinculo_id, data, hora_inicio, hora_fim, valor_centavos são obrigatórios" }]);
+  let vinculo = null;
+  if (vinculo_id) {
+    vinculo = await vinculoRepo.buscarPorId(usuarioId, vinculo_id);
+    if (!vinculo) {
+      throw erroDominio("VINCULO_NAO_ENCONTRADO", "Vínculo não encontrado.", 404);
+    }
+  } else if (!vinculo_nome_avulso) {
+    lancarValidacao([{ campo: "vinculo_id", mensagem: "Informe vinculo_id OU vinculo_nome_avulso" }]);
   }
 
-  const vinculo = await vinculoRepo.buscarPorId(usuarioId, vinculo_id);
-  if (!vinculo) {
-    throw erroDominio("VINCULO_NAO_ENCONTRADO", "Vínculo não encontrado.", 404);
+  if (!data || !hora_inicio || !hora_fim || valor_centavos === undefined) {
+    lancarValidacao([{ campo: "geral", mensagem: "data, hora_inicio, hora_fim, valor_centavos são obrigatórios" }]);
   }
 
-  // Validar horas
   const minInicio = horaParaMinutos(hora_inicio);
   const minFim = horaParaMinutos(hora_fim);
   if (minInicio === null || minFim === null) {
     lancarValidacao([{ campo: "hora", mensagem: "hora_inicio e hora_fim devem ser HH:mm" }]);
   }
 
-  // Validar data
   const mData = /^(\d{4})-(\d{2})-(\d{2})$/.exec(data);
   if (!mData) {
     lancarValidacao([{ campo: "data", mensagem: 'data deve ser "YYYY-MM-DD"' }]);
@@ -485,38 +496,16 @@ async function criarExtra(usuarioId, dados) {
   const ano = Number(aStr);
   const mes = Number(mStr);
   const dia = Number(dStr);
-
   const fuso = "America/Sao_Paulo";
 
-  // Converter para timestamps absolutos no fuso
-  function localParaUTC(a, mm, d, h, min) {
-    const comoUTC = Date.UTC(a, mm - 1, d, h, min, 0, 0);
-    const fmt = new Intl.DateTimeFormat("en-US", {
-      timeZone: fuso,
-      year: "numeric", month: "2-digit", day: "2-digit",
-      hour: "2-digit", minute: "2-digit", second: "2-digit",
-      hourCycle: "h23",
-    });
-    const partes = fmt.formatToParts(new Date(comoUTC));
-    const obj = {};
-    for (const p of partes) if (p.type !== "literal") obj[p.type] = p.value;
-    const local = Date.UTC(
-      Number(obj.year), Number(obj.month) - 1, Number(obj.day),
-      Number(obj.hour), Number(obj.minute), Number(obj.second), 0
-    );
-    return new Date(comoUTC - (local - comoUTC));
-  }
-
-  const inicio = localParaUTC(ano, mes, dia, Math.floor(minInicio / 60), minInicio % 60);
-  // Se hora_fim <= hora_inicio, data_fim = data + 1 dia
+  const inicio = localParaUTC(ano, mes, dia, Math.floor(minInicio / 60), minInicio % 60, fuso);
   const diaFim = minFim <= minInicio ? dia + 1 : dia;
-  const fim = localParaUTC(ano, mes, diaFim, Math.floor(minFim / 60), minFim % 60);
-
+  const fim = localParaUTC(ano, mes, diaFim, Math.floor(minFim / 60), minFim % 60, fuso);
   const duracaoHoras = Math.round((fim.getTime() - inicio.getTime()) / (60 * 60 * 1000));
 
   const item = {
-    vinculo_id,
-    vinculo_nome: vinculo.nome,
+    vinculo_id: vinculo_id || null,
+    vinculo_nome: vinculo ? vinculo.nome : vinculo_nome_avulso,
     data_hora_inicio: inicio,
     data_hora_fim: fim,
     valor_centavos,
@@ -525,7 +514,9 @@ async function criarExtra(usuarioId, dados) {
   await validarSobreposicao(usuarioId, item, `${ano}-${String(mes).padStart(2, "0")}`, fuso);
 
   return plantaoRepo.criar({
-    vinculo_id,
+    usuario_id: usuarioId,
+    vinculo_id: vinculo_id || null,
+    vinculo_nome_avulso: vinculo_id ? null : vinculo_nome_avulso,
     data_hora_inicio: inicio,
     data_hora_fim: fim,
     duracao_horas: duracaoHoras,
