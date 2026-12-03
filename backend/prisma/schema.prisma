@@ -16,6 +16,8 @@
 //     "X12_36" | "X12_60" | "PERSONALIZADA"
 //   Plantao.tipo:
 //     "DIURNO" | "NOTURNO"
+//   Plantao.origem:
+//     "REGULAR" | "EXTRA"
 //   Plantao.status:
 //     "PREVISTO" | "REALIZADO" | "CANCELADO"
 
@@ -124,9 +126,13 @@ model Plantao {
   id               String   @id @default(cuid())
   vinculo_id       String   @map("vinculo_id")
   data_hora_inicio DateTime @map("data_hora_inicio")
+  // Fim absoluto do plantão (essencial para validação de sobreposição).
+  data_hora_fim    DateTime @map("data_hora_fim")
   duracao_horas    Int      @map("duracao_horas")
-  // "DIURNO" | "NOTURNO"
+  // Período do plantão: "DIURNO" | "NOTURNO"
   tipo             String   @map("tipo")
+  // Origem: "REGULAR" (gerado pela calculadora) | "EXTRA" (lançado manualmente)
+  origem           String   @default("REGULAR")
   // "PREVISTO" | "REALIZADO" | "CANCELADO"
   status           String   @default("PREVISTO")
   valor_centavos   Int      @map("valor_centavos")
@@ -136,6 +142,9 @@ model Plantao {
 
   vinculo Vinculo @relation(fields: [vinculo_id], references: [id], onDelete: Cascade)
 
+  // Chave do override: um plantão REGULAR por (vínculo, data_hora_inicio).
+  // Extras têm data_hora_inicio diferente (o usuário escolhe).
+  @@unique([vinculo_id, data_hora_inicio])
   @@index([vinculo_id])
   @@index([data_hora_inicio])
   @@index([status])
