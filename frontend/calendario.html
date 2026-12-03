@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calendário — Gestão de Plantões</title>
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/calendario.css" />
+</head>
+<body>
+  <div id="menu"></div>
+
+  <main class="pagina__conteudo pagina__conteudo--calendario">
+    <div id="mensagem-global" class="mensagem-global" role="alert" aria-live="polite"></div>
+
+    <div class="calendario-topo">
+      <div class="calendario-topo__mes">
+        <button id="botao-mes-anterior" class="botao botao--secundario" type="button" aria-label="Mês anterior">←</button>
+        <h2 id="titulo-mes">Carregando...</h2>
+        <button id="botao-proximo-mes" class="botao botao--secundario" type="button" aria-label="Próximo mês">→</button>
+      </div>
+      <div class="calendario-topo__acoes">
+        <input type="month" id="seletor-mes" />
+        <button id="botao-hoje" class="botao botao--secundario" type="button">Hoje</button>
+        <button id="botao-novo-extra" class="botao botao--primario" type="button">Lançar extra</button>
+      </div>
+    </div>
+
+    <div class="calendario-legenda">
+      <span><span class="ponto ponto--previsto"></span> Previsto</span>
+      <span><span class="ponto ponto--realizado"></span> Realizado</span>
+      <span><span class="ponto ponto--cancelado"></span> Cancelado</span>
+      <span><span class="ponto ponto--extra"></span> Extra</span>
+      <span><span class="ponto ponto--conflito"></span> Conflito</span>
+    </div>
+
+    <div id="resumo-mes" class="calendario-resumo"></div>
+
+    <div id="grade-calendario" class="calendario-grade"></div>
+  </main>
+
+  <!-- Modal de detalhe -->
+  <dialog id="modal-detalhe" class="modal">
+    <div class="modal__conteudo">
+      <div class="modal__cabecalho">
+        <h2>Detalhe do plantão</h2>
+      </div>
+      <div id="detalhe-conteudo"></div>
+      <div class="modal__acoes">
+        <button type="button" id="botao-fechar-detalhe" class="botao botao--secundario">Fechar</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Modal de extra -->
+  <dialog id="modal-extra" class="modal">
+    <div class="modal__conteudo">
+      <div class="modal__cabecalho">
+        <h2>Lançar extra</h2>
+      </div>
+      <div id="modal-extra-erro" class="mensagem-erro" role="alert" aria-live="polite"></div>
+      <form id="form-extra" novalidate>
+        <div class="campo">
+          <label for="extra-vinculo">Vínculo</label>
+          <select id="extra-vinculo" name="vinculo_id" required></select>
+        </div>
+        <div class="linha-campos">
+          <div class="campo">
+            <label for="extra-data">Data</label>
+            <input type="date" id="extra-data" name="data" required />
+          </div>
+          <div class="campo">
+            <label for="extra-hora-inicio">Hora início</label>
+            <input type="time" id="extra-hora-inicio" name="hora_inicio" required />
+          </div>
+        </div>
+        <div class="linha-campos">
+          <div class="campo">
+            <label for="extra-hora-fim">Hora fim</label>
+            <input type="time" id="extra-hora-fim" name="hora_fim" required />
+          </div>
+          <div class="campo">
+            <label for="extra-valor">Valor (R$)</label>
+            <input type="text" id="extra-valor" name="valor" inputmode="decimal" placeholder="0,00" required />
+          </div>
+        </div>
+        <div class="campo">
+          <label for="extra-observacoes">Observações (opcional)</label>
+          <textarea id="extra-observacoes" name="observacoes" rows="2" style="width:100%;padding:var(--esp-2);border:1px solid var(--cor-borda);border-radius:var(--raio);font:inherit;"></textarea>
+        </div>
+        <div class="modal__acoes">
+          <button type="button" id="botao-cancelar-extra" class="botao botao--secundario">Cancelar</button>
+          <button type="submit" id="botao-salvar-extra" class="botao botao--primario">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/nav.js"></script>
+  <script src="js/calendario.js"></script>
+</body>
+</html>

@@ -9,6 +9,7 @@
 const ITENS_MENU = [
   { label: "Dashboard", href: "dashboard.html" },
   { label: "Vínculos", href: "vinculos.html" },
+  { label: "Calendário", href: "calendario.html" },
 ];
 
 function renderizarMenu() {

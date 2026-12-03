@@ -1,0 +1,228 @@
+/* Calendário — grade mensal */
+.calendario-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-3);
+  margin-bottom: var(--esp-4);
+  flex-wrap: wrap;
+}
+
+.calendario-topo__mes {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+}
+
+.calendario-topo__mes h2 {
+  font-size: var(--fonte-grande);
+  margin: 0;
+  min-width: 12rem;
+  text-align: center;
+}
+
+.calendario-topo__acoes {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+  flex-wrap: wrap;
+}
+
+.calendario-topo .botao {
+  width: auto;
+}
+
+.calendario-legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-3);
+  margin-bottom: var(--esp-3);
+  font-size: var(--fonte-pequena);
+  color: var(--cor-texto-suave);
+}
+
+.calendario-legenda span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-1);
+}
+
+.calendario-legenda .ponto {
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+}
+
+.ponto--previsto { background: #93c5fd; }
+.ponto--realizado { background: #86efac; }
+.ponto--cancelado { background: #d1d5db; }
+.ponto--extra { background: #fcd34d; }
+.ponto--conflito { background: #fca5a5; }
+
+.calendario-resumo {
+  display: flex;
+  gap: var(--esp-4);
+  flex-wrap: wrap;
+  margin-bottom: var(--esp-4);
+  padding: var(--esp-3);
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  font-size: var(--fonte-pequena);
+}
+
+.calendario-resumo strong {
+  color: var(--cor-texto);
+}
+
+.calendario-grade {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--cor-borda);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  overflow: hidden;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.calendario-grade__cabecalho {
+  background: var(--cor-fundo);
+  padding: var(--esp-2);
+  text-align: center;
+  font-size: var(--fonte-pequena);
+  font-weight: 600;
+  color: var(--cor-texto-suave);
+}
+
+.calendario-celula {
+  background: var(--cor-superficie);
+  min-height: 6rem;
+  min-width: 0;
+  padding: var(--esp-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-1);
+  font-size: var(--fonte-pequena);
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.calendario-celula--outro-mes {
+  background: var(--cor-fundo);
+  opacity: 0.5;
+}
+
+.calendario-celula--hoje {
+  outline: 2px solid var(--cor-primaria);
+  outline-offset: -2px;
+}
+
+.calendario-celula__dia {
+  font-weight: 600;
+  color: var(--cor-texto-suave);
+  margin-bottom: var(--esp-1);
+}
+
+.calendario-celula--hoje .calendario-celula__dia {
+  color: var(--cor-primaria);
+}
+
+.calendario-item {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  text-align: left;
+  padding: var(--esp-1) var(--esp-2);
+  border-radius: var(--raio);
+  border: 1px solid transparent;
+  font-size: 0.75rem;
+  cursor: pointer;
+  background: #eff6ff;
+  color: #1e3a8a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background 0.15s;
+}
+
+.calendario-item:hover {
+  background: #dbeafe;
+}
+
+.calendario-item--realizado {
+  background: #dcfce7;
+  color: #166534;
+  border-color: #86efac;
+}
+
+.calendario-item--realizado:hover {
+  background: #bbf7d0;
+}
+
+.calendario-item--cancelado {
+  background: #f3f4f6;
+  color: #9ca3af;
+  text-decoration: line-through;
+}
+
+.calendario-item--extra {
+  background: #fef9c3;
+  color: #854d0e;
+  border-color: #fde047;
+}
+
+.calendario-item--extra:hover {
+  background: #fef08a;
+}
+
+.calendario-item--conflito {
+  border: 1px solid var(--cor-erro);
+}
+
+.calendario-item__badge {
+  display: inline-block;
+  font-size: 0.625rem;
+  padding: 0 0.25rem;
+  border-radius: 0.25rem;
+  background: #fde68a;
+  color: #854d0e;
+  margin-left: 0.25rem;
+  font-weight: 600;
+}
+
+/* Painel de detalhe (modal) */
+.detalhe__linha {
+  margin-bottom: var(--esp-2);
+  font-size: var(--fonte-pequena);
+}
+
+.detalhe__linha strong {
+  display: inline-block;
+  min-width: 7rem;
+  color: var(--cor-texto);
+}
+
+.detalhe__obs {
+  margin-top: var(--esp-3);
+}
+
+.detalhe__obs textarea {
+  width: 100%;
+  min-height: 4rem;
+  padding: var(--esp-2);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  font: inherit;
+  resize: vertical;
+}
+
+/* Sobrescreve o max-width do .pagina__conteudo só na tela de calendário */
+.pagina__conteudo--calendario {
+  max-width: none;
+  padding: var(--esp-4);
+}
