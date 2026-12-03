@@ -18,25 +18,6 @@ let elModalExtra, elFormExtra, elExtraErro, elExtraVinculo, elBotaoSalvarExtra;
 
 // Helpers de formatação
 
-function formatarMoeda(centavos) {
-  return (centavos / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-}
-
-function converterReaisParaCentavos(texto) {
-  if (typeof texto !== "string") return NaN;
-  const limpo = texto.replace(/[R$\s.]/g, "").replace(",", ".");
-  const valor = parseFloat(limpo);
-  if (Number.isNaN(valor)) return NaN;
-  return Math.round(valor * 100);
-}
-
-function formatarMes(mes) {
-  const [ano, m] = mes.split("-").map(Number);
-  const d = new Date(ano, m - 1, 1);
-  const nome = d.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
-  return nome.charAt(0).toUpperCase() + nome.slice(1);
-}
-
 function formatarHorario(p) {
   return `${p.hora_inicio}–${p.hora_fim}`;
 }
@@ -99,6 +80,18 @@ async function carregarMes() {
     renderizarGrade();
   } catch (err) {
     exibirMensagem(tratarErroApi(err), "erro");
+  }
+}
+
+async function carregarResumoFinanceiro() {
+  try {
+    await carregarResumo(mesAtual);
+    renderizarResumo("resumo-financeiro");
+  } catch (err) {
+    const container = document.getElementById("resumo-financeiro");
+    if (container) {
+      container.innerHTML = `<p class="resumo-financeiro__vazio">Erro ao carregar resumo financeiro.</p>`;
+    }
   }
 }
 
@@ -218,15 +211,6 @@ function criarItemPlantao(p) {
   </button>`;
 }
 
-function escapeHtml(s) {
-  return String(s)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#039;");
-}
-
 // Detalhe
 
 function abrirDetalhe(p) {
@@ -279,12 +263,6 @@ function abrirDetalhe(p) {
     .addEventListener("click", () => editarObservacao(p));
 
   elModalDetalhe.showModal();
-}
-
-function formatarDataBR(dataStr) {
-  // dataStr = "YYYY-MM-DD"
-  const [a, m, d] = dataStr.split("-");
-  return `${d}/${m}/${a}`;
 }
 
 function fecharDetalhe() {

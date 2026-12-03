@@ -430,3 +430,92 @@ dialog.modal::backdrop {
     margin-left: 0;
   }
 }
+
+/* Resumo financeiro */
+.resumo-financeiro {
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  padding: var(--esp-4);
+  margin-bottom: var(--esp-4);
+}
+
+.resumo-financeiro__titulo {
+  font-size: var(--fonte-media);
+  font-weight: 600;
+  margin-bottom: var(--esp-3);
+}
+
+.resumo-financeiro__vazio {
+  color: var(--cor-texto-suave);
+  font-size: var(--fonte-pequena);
+  margin: 0;
+}
+
+.resumo-financeiro__cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-3);
+  margin-bottom: var(--esp-4);
+}
+
+.resumo-card {
+  flex: 1 1 8rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-1);
+  padding: var(--esp-3);
+  border-radius: var(--raio);
+  background: var(--cor-fundo);
+  border: 1px solid var(--cor-borda);
+}
+
+.resumo-card--previsto {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+}
+.resumo-card--realizado {
+  background: #dcfce7;
+  border-color: #86efac;
+}
+.resumo-card--cancelado {
+  background: #f3f4f6;
+  border-color: #e5e7eb;
+}
+.resumo-card--extra {
+  background: #fef9c3;
+  border-color: #fde047;
+}
+
+.resumo-card__rotulo {
+  font-size: var(--fonte-pequena);
+  color: var(--cor-texto-suave);
+}
+
+.resumo-card__valor {
+  font-size: var(--fonte-grande);
+  font-weight: 700;
+  color: var(--cor-texto);
+}
+
+.resumo-financeiro__tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fonte-pequena);
+}
+
+.resumo-financeiro__tabela th,
+.resumo-financeiro__tabela td {
+  padding: var(--esp-2);
+  border-bottom: 1px solid var(--cor-borda);
+  text-align: left;
+}
+
+.resumo-financeiro__tabela th {
+  font-weight: 600;
+  color: var(--cor-texto-suave);
+}
+
+.resumo-financeiro__tabela tbody tr:last-child td {
+  border-bottom: none;
+}

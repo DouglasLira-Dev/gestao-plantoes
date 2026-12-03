@@ -16,12 +16,6 @@ let elBotaoSalvar, elBotaoCancelar, elBotaoNovo;
 
 // Formatação
 
-function formatarMoeda(centavos) {
-  return (centavos / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-}
-function formatarData(iso) {
-  return new Date(iso).toLocaleDateString("pt-BR");
-}
 function formatarEscala(v) {
   if (v.tipo_escala === "X12_36") return "12x36";
   if (v.tipo_escala === "X12_60") return "12x60";
@@ -40,19 +34,6 @@ function formatarEscala(v) {
 }
 function dataParaInputDate(iso) {
   return new Date(iso).toISOString().slice(0, 10);
-}
-function converterReaisParaCentavos(texto) {
-  if (typeof texto !== "string") return NaN;
-  const limpo = texto.replace(/[R$\s.]/g, "").replace(",", ".");
-  const valor = parseFloat(limpo);
-  if (Number.isNaN(valor)) return NaN;
-  return Math.round(valor * 100);
-}
-function centavosParaReaisInput(centavos) {
-  return (centavos / 100).toFixed(2).replace(".", ",");
-}
-function escapeHtml(s) {
-  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
 }
 
 // Mensagens
