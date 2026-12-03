@@ -135,3 +135,51 @@ backend/
 - **Logout** revoga o refresh token no banco (não só limpa o cookie).
 - **Timing attack no login:** quando o e-mail não existe, ainda rodamos `bcrypt.compare` contra hash fictício para gastar tempo parecido.
 - Cookie: `HttpOnly`, `SameSite=Strict`, `Secure` em produção, `Path=/api/auth`.
+
+## Testes
+
+A suíte de testes é composta por:
+
+- **Testes unitários da calculadora** (`tests/escalas/`): 40 testes, sem banco.
+- **Testes de integração** (`tests/integration/`): 49 testes, com banco `test.db` isolado.
+
+### Como rodar
+
+```bash
+cd backend
+npm install
+npm test
+```
+
+O que acontece:
+
+1. `pretest` aplica o schema no `prisma/test.db` (banco de teste) e regenera o Prisma Client.
+2. `test` roda a suíte (`node --test --test-concurrency=1`).
+3. Cada teste limpa o banco no `beforeEach`.
+4. O banco de dev (`prisma/dev.db`) **não é tocado.**
+
+### **Rodar só integração**
+
+```bash
+npm run test:integration
+```
+
+### **Rodar só a calculadora**
+
+```bash
+npm run test:escalas
+```
+
+### **Limpar o banco de teste**
+
+O `test.db` é recriado no próximo `npm test`. Se quiser apagar manualmente:
+
+```bash
+rm prisma/test.db
+# ou no PowerShell:
+Remove-Item prisma/test.db
+```
+
+### **CI**
+
+O `.env.test` é **versionado** (com segredos falsos), então a suíte roda em qualquer máquina sem configuração extra. No CI, o `pretest` roda automaticamente via ``npm test`.

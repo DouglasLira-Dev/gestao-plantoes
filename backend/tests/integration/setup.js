@@ -8,7 +8,10 @@
 
 // 1. Carrega .env.test ANTES de qualquer outro require
 const path = require('path');
-require('dotenv').config({ path: path.resolve(__dirname, '../../.env.test') });
+require('dotenv').config({
+    path: path.resolve(__dirname, '../../.env.test'),
+    override: true,  // ← força sobrescrever vars do shell (ex.: CI)
+});
 
 // 2. Define NODE_ENV e TZ explicitamente
 process.env.NODE_ENV = 'test';

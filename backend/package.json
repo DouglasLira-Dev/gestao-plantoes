@@ -11,9 +11,10 @@
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
     "prisma:studio": "prisma studio",
+    "pretest": "cross-env NODE_ENV=test dotenv -e .env.test -- prisma generate && cross-env NODE_ENV=test dotenv -e .env.test -- prisma db push --skip-generate",
     "test": "node --test --test-concurrency=1 tests/integration",
-    "test:escalas": "node --test tests/escalas",
-    "pretest": "cross-env NODE_ENV=test dotenv -e .env.test -- prisma migrate deploy"
+    "test:integration": "node --test --test-concurrency=1 tests/integration",
+    "test:escalas": "node --test tests/escalas/"
   },
   "dependencies": {
     "@prisma/client": "^5.22.0",
