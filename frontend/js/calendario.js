@@ -122,13 +122,8 @@ function renderizarGrade() {
   if (!dados) return;
   const [ano, mes] = mesAtual.split("-").map(Number);
 
-  // Agrupar plantões por dia (usando `data` que já vem no fuso)
-  const porDia = new Map();
-  for (const p of dados.plantoes || []) {
-    const dia = obterDiaNoFuso(p.data, dados.fuso);
-    if (!porDia.has(dia)) porDia.set(dia, []);
-    porDia.get(dia).push(p);
-  }
+  const porDia = window.CalendarioUtils.agruparPlantoesPorDia(dados.plantoes || [], dados.fuso);
+  const semanas = window.CalendarioUtils.obterMatrizDoMes(ano, mes);
 
   // Cabeçalho
   const diasSemana = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
@@ -136,51 +131,34 @@ function renderizarGrade() {
     .map((d) => `<div class="calendario-grade__cabecalho">${d}</div>`)
     .join("");
 
-  // Primeiro dia do mês e dia da semana (0 = domingo)
-  const primeiro = new Date(ano, mes - 1, 1);
-  const diaSemanaInicio = primeiro.getDay(); // 0 = domingo
-  const ultimoDia = new Date(ano, mes, 0).getDate();
-
-  // Dias do mês anterior (esmaecidos)
-  const mesAnterior = new Date(ano, mes - 1, 0);
-  const ultimoDiaAnterior = mesAnterior.getDate();
-  for (let i = diaSemanaInicio - 1; i >= 0; i--) {
-    const dia = ultimoDiaAnterior - i;
-    html += `<div class="calendario-celula calendario-celula--outro-mes">
-      <span class="calendario-celula__dia">${dia}</span>
-    </div>`;
-  }
-
-  // Dias do mês
   const hoje = new Date();
-  const ehHoje = (dia) =>
-    hoje.getFullYear() === ano &&
-    hoje.getMonth() + 1 === mes &&
-    hoje.getDate() === dia;
 
-  for (let dia = 1; dia <= ultimoDia; dia++) {
-    const plantoes = (porDia.get(dia) || []).sort((a, b) =>
-      a.hora_inicio.localeCompare(b.hora_inicio)
-    );
-    const classes = [
-      "calendario-celula",
-      ehHoje(dia) ? "calendario-celula--hoje" : "",
-    ].filter(Boolean).join(" ");
+  for (const semana of semanas) {
+    for (const celula of semana) {
+      const { dia, doMes } = celula;
+      const classes = ["calendario-celula"];
+      if (!doMes) classes.push("calendario-celula--outro-mes");
+      if (
+        doMes &&
+        hoje.getFullYear() === ano &&
+        hoje.getMonth() + 1 === mes &&
+        hoje.getDate() === dia
+      ) {
+        classes.push("calendario-celula--hoje");
+      }
 
-    const itens = plantoes.map((p) => criarItemPlantao(p)).join("");
-    html += `<div class="${classes}">
-      <span class="calendario-celula__dia">${dia}</span>
-      ${itens}
-    </div>`;
-  }
+      let itens = "";
+      if (doMes) {
+        const chaveDia = `${ano}-${String(mes).padStart(2, "0")}-${String(dia).padStart(2, "0")}`;
+        const plantoes = porDia.get(chaveDia) || [];
+        itens = plantoes.map((p) => criarItemPlantao(p)).join("");
+      }
 
-  // Dias do próximo mês (esmaecidos)
-  const totalCelulas = diaSemanaInicio + ultimoDia;
-  const restantes = (7 - (totalCelulas % 7)) % 7;
-  for (let i = 1; i <= restantes; i++) {
-    html += `<div class="calendario-celula calendario-celula--outro-mes">
-      <span class="calendario-celula__dia">${i}</span>
-    </div>`;
+      html += `<div class="${classes.join(" ")}">
+        <span class="calendario-celula__dia">${dia}</span>
+        ${itens}
+      </div>`;
+    }
   }
 
   elGrade.innerHTML = html;
@@ -462,6 +440,9 @@ async function init() {
   document.getElementById("botao-hoje").addEventListener("click", irParaHoje);
   document.getElementById("botao-novo-extra").addEventListener("click", abrirModalExtra);
   document.getElementById("botao-cancelar-extra").addEventListener("click", fecharModalExtra);
+  document.getElementById("botao-imprimir").addEventListener("click", () => {
+    window.open(`calendario-impressao.html?mes=${mesAtual}`, "_blank");
+  });
   elBotaoFecharDetalhe.addEventListener("click", fecharDetalhe);
   elFormExtra.addEventListener("submit", salvarExtra);
     elExtraVinculo.addEventListener("change", () => {
