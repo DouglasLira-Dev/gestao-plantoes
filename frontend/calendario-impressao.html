@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Impressão — Escala de Plantões</title>
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/impressao.css" />
+</head>
+<body class="pagina-impressao">
+    <header class="cabecalho-impressao">
+    <h1>Escala de Plantões — <span id="mes-titulo"></span></h1>
+    <p id="usuario-info"></p>
+    <p id="gerado-em"></p>
+    </header>
+
+    <p class="dica-impressao no-print">💡 Dica: no diálogo de impressão, escolha <strong>Paisagem</strong> e <strong>A4</strong> para melhor resultado.
+    </p>
+
+    <section class="barra-acoes no-print">
+        <button id="btn-imprimir" class="botao botao--primario">Imprimir / Salvar PDF</button>
+        <button id="btn-fechar" class="botao botao--secundario">Fechar</button>
+    </section>
+
+    <section id="resumo-financeiro" class="resumo-impressao"></section>
+
+    <section id="grade-calendario" class="grade-impressao"></section>
+
+    <section id="legenda" class="legenda-impressao"></section>
+
+    <footer class="rodape-impressao">
+    Gerado em <span id="rodape-data"></span> por Gestão de Plantões
+    </footer>
+
+    <script src="js/config.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/calendario-utils.js"></script>
+    <script src="js/calendario-impressao.js"></script>
+</body>
+</html>
