@@ -1,5 +1,7 @@
 # Backend — Gestão de Plantões
 
+![CI](https://github.com/DouglasLira-Dev/gestao-plantoes/actions/workflows/ci.yml/badge.svg)
+
 API Express + Prisma + SQLite para o sistema de gestão de plantões.
 
 ## Pré-requisitos
@@ -183,3 +185,13 @@ Remove-Item prisma/test.db
 ### **CI**
 
 O `.env.test` é **versionado** (com segredos falsos), então a suíte roda em qualquer máquina sem configuração extra. No CI, o `pretest` roda automaticamente via ``npm test`.
+
+## CI
+
+O worflow `.github/workflows/ci.yml` roda a suíte de testes em cada push na `main` e em cada pull request. O status aparece no badge acima.
+
+O CI:
+1. Instala dependências com `npm ci`.
+2. Roda `npm test` (que aplica o schema no `test.db` e executa os 49 testes).
+
+não há segredos reais no CI, o `.env.test` tem segredos falsos versionados.
