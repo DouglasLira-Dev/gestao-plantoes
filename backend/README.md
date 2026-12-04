@@ -43,21 +43,26 @@ O servidor sobe em http://localhost:3000 (ou na porta definida em `PORT` no `.en
 
 ## Scripts
 
-| **Script** | **O que faz**|
+| Script | O que faz |
+|---|---|
 | `npm run dev` | Sobe com `nodemon` (reload automático) |
 | `npm start` | Sobe com `node` (sem reload) |
-| `npm run prisma:generate` | Gera o Prisma Client|
+| `npm run prisma:generate` | Gera o Prisma Client |
 | `npm run prisma:migrate` | Aplica migrações pendentes em dev |
 | `npm run prisma:studio` | Abre o Prisma Studio (UI do banco) |
-| `npm test` | Roda testes com `node --test` (ainda não implementados) |
+| `npm test` | Roda a suíte completa (89 testes) |
+| `npm run test:integration` | Só os testes de integração (49) |
+| `npm run test:escalas` | Só os testes da calculadora (40) |
+| `npm run lint` | ESLint |
+| `npm run lint:fix` | ESLint com correção automática |
 
 ## Variáveis de ambiente
 
 Ver `.env.example`. O `env.js` valida com Zod e não sobe se algo estiver inválido:
 
 | **Variável** | **Obrigatória** | **Default** | **Observação** |
-| :--- | :--- | :--- | :--- |
-| `PORT` | não | `3000` | |
+| --- | --- | --- | --- |
+| `PORT` | não | `3000` |  |
 | `NODE_ENV` | não | `development` | `development` , `production` , `test` |
 | `DATABASE_URL` | **sim** | -- | SQLite local: `file:./dev.db` |
 | `JWT_SECRET` | **sim** | -- | ≥ 32 chars |
@@ -71,12 +76,12 @@ Ver `.env.example`. O `env.js` valida com Zod e não sobe se algo estiver invál
 ### Auth
 
 | **Método** | **Rota** | **Autenticado** | **Corpo** | **Resposta** |
-| :--- | :--- | :--- | :--- |
+| --- | --- | --- | --- |
 | POST | `/api/auth/registro` | não | `{ nome, email, senha }` | `201 { usuario }` |
 | POST | `/api/auth/login` | não | `{ email, senha }` | `200 { access_token, usuario }` + cookie `refresh_token` |
 | POST | `/api/auth/refresh` | cookie | -- | `200 { access_token }` + novo cookie |
 | POST | `/api/auth/logout` | cookie | -- | `204` + cookie limpo |
-| GET | `/api/auth/me` | Bearer | -- | `202 { usuario, configuracao }` |
+| GET | `/api/auth/me` | Bearer | -- | `200 { usuario, configuracao }` |
 
 ## Códigos de erro
 
@@ -107,10 +112,10 @@ backend/
 │   ├── modules/
 │   │   ├── auth/               # login, refresh, logout, me
 │   │   ├── usuarios/           # registro e perfil
-│   │   ├── vinculos/           # (a implementar)
-│   │   ├── escalas/            # (a implementar)
-│   │   ├── plantoes/           # (a implementar)
-│   │   └── financeiro/         # (a implementar)
+│   │   ├── vinculos/           # CRUD de vínculos + normalização de horas
+│   │   ├── escalas/            # calculadora de datas (ciclo, dias, datas)
+│   │   ├── plantoes/           # modelo híbrido + sobreposição
+│   │   └── financeiro/         # resumo previsto x realizado
 │   ├── shared/
 │   │   ├── middlewares/        # auth, error
 │   │   ├── utils/              # token.utils
@@ -119,7 +124,7 @@ backend/
 │   │   └── env.js              # validação de variáveis
 │   ├── app.js                  # Express app (middlewares, rotas)
 │   └── server.js               # bootstrap (app.listen)
-└── tests/                      # (a implementar)
+└── tests/                      # unitários (escalas)
 ```
 
 ## Notas sobre o banco
@@ -184,17 +189,17 @@ Remove-Item prisma/test.db
 
 ### **CI**
 
-O `.env.test` é **versionado** (com segredos falsos), então a suíte roda em qualquer máquina sem configuração extra. No CI, o `pretest` roda automaticamente via ``npm test`.
+O `.env.test` é **versionado** (com segredos falsos), então a suíte roda em qualquer máquina sem configuração extra. No CI, o `pretest` roda automaticamente via `npm test`.
 
 ## CI
 
-O worflow `.github/workflows/ci.yml` roda a suíte de testes em cada push na `main` e em cada pull request. O status aparece no badge acima.
+O workflow `.github/workflows/ci.yml` roda a suíte de testes em cada push na `main` e em cada pull request. O status aparece no badge acima.
 
 O CI:
 1. Instala dependências com `npm ci`.
 2. Roda `npm test` (que aplica o schema no `test.db` e executa os 49 testes).
 
-não há segredos reais no CI, o `.env.test` tem segredos falsos versionados.
+ Não há segredos reais no CI, o `.env.test` tem segredos falsos versionados.
 
 ## Lint
 
@@ -210,7 +215,7 @@ npm run lint:fix    # corrige automaticamente
 - `no-unused-vars` (com `_` para args ignorados)
 - `no-var`, `prefer-const`, `eqeqeq`
 - `no-throw-literal`
-- `no-console` (só `war`/`error` permitidos; `log` vira aviso)
+- `no-console` (só `warn`/`error` permitidos; `log` vira aviso)
 
 Testes (`tests/**`) têm regras relaxadas (permitem `console.log`).
 

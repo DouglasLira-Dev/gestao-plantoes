@@ -45,6 +45,8 @@ gestao-plantoes/
 - **Node.js 20 LTS** (ou superior)
 - **Git**
 
+## Como rodar
+
 ### 1. Backend
 
 ```bash
@@ -70,13 +72,13 @@ npm run lint    # ESLint
 
 ## Documentação
 
-- [docs/ARQUITETURA.md](../docs/ARQUITETURA.md) — camadas, modelo de dados, segurança.
+- [docs/ARQUITETURA.md](/docs/ARQUITETURA.md) — camadas, modelo de dados, segurança.
 
-- [docs/API.md](../docs/API.md) — rotas, payloads, códigos de erro.
+- [docs/API.md](/docs/API.md) — rotas, payloads, códigos de erro.
 
-- [backend/README.md](../backend/README.md) — setup, scripts, variáveis de ambiente.
+- [backend/README.md](/backend/README.md) — setup, scripts, variáveis de ambiente.
 
-- [frontend/README.md](../frontend/README.md) — estrutura do front, fluxo de auth.
+- [frontend/README.md](/frontend/README.md) — estrutura do front, fluxo de auth.
 
 ## Scripts (backend)
 

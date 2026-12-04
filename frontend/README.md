@@ -30,26 +30,34 @@ O parâmetro interno `_retry` marca que já tentamos refresh nesta chamada.
 ## Estrutura de arquivos
 ```
 frontend/
-├── index.html # tela de login
-├── registro.html # tela de cadastro
-├── dashboard.html # dashboard protegido (placeholder)
+├── index.html              # login
+├── registro.html           # cadastro
+├── dashboard.html          # dashboard protegido
+├── vinculos.html           # CRUD de vínculos
+├── calendario.html         # calendário mensal + resumo financeiro
 ├── css/
-│ ├── base.css # reset, variáveis, tipografia, layout auth
-│ └── components.css # campos, botões, mensagens, cabeçalho
+│   ├── base.css            # reset, variáveis, tipografia
+│   ├── components.css      # campos, botões, cards, menu
+│   └── calendario.css      # grade do calendário
 └── js/
-├── config.js # API_BASE_URL
-├── api.js # apiFetch + refreshAccessToken
-├── auth.js # estado de auth, login/registrar/logout/validarSessao
-├── login.js # lógica do formulário de login
-├── registro.js # lógica do formulário de cadastro
-└── dashboard.js # lógica do dashboard
+    ├── config.js           # API_BASE_URL
+    ├── utils.js            # helpers compartilhados
+    ├── api.js              # apiFetch + refreshAccessToken
+    ├── auth.js             # estado de auth
+    ├── nav.js              # menu compartilhado
+    ├── financeiro.js       # resumo financeiro
+    ├── login.js
+    ├── registro.js
+    ├── dashboard.js
+    ├── vinculos.js
+    └── calendario.js
 ```
 
 ## Ordem de carregamento dos scripts
 
 Em **todas** as páginas:
 
-config.js → api.js → auth.js → <página>.js
+config.js → utils.js → api.js → auth.js → nav.js → financeiro.js → <página>.js
 
 
 `api.js` referencia funções de `auth.js` (`getAccessToken`, `setAccessToken`, `clearAccessToken`, `setUsuarioAtual`). Como scripts clássicos compartilham escopo global, o `api.js` só precisa que essas funções **existam no momento da chamada** (runtime), não no carregamento. Mas a ordem acima é a mais segura.
