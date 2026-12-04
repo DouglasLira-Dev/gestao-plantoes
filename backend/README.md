@@ -195,3 +195,23 @@ O CI:
 2. Roda `npm test` (que aplica o schema no `test.db` e executa os 49 testes).
 
 não há segredos reais no CI, o `.env.test` tem segredos falsos versionados.
+
+## Lint
+
+O projeto usa **ESLint 9** com flat config (`eslint.config.js`).
+
+```bash
+npm run lint        # verifica
+npm run lint:fix    # corrige automaticamente
+```
+
+### Regras principais:
+
+- `no-unused-vars` (com `_` para args ignorados)
+- `no-var`, `prefer-const`, `eqeqeq`
+- `no-throw-literal`
+- `no-console` (só `war`/`error` permitidos; `log` vira aviso)
+
+Testes (`tests/**`) têm regras relaxadas (permitem `console.log`).
+
+O CI roda `npm run lint` **antes** de `npm test`, se o lint falhar, o merge fica bloqueado.

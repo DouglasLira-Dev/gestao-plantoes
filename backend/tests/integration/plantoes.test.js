@@ -124,7 +124,7 @@ test('10) POST extra noturno → data_fim = dia seguinte', async () => {
 test('11) Conflito entre vínculos diferentes → 409', async () => {
   const { token } = await criarUsuarioELogar({ email: 'p11@x.com' });
   const vA = await criarVinculo(token, { nome: 'Hosp A' });
-  const vB = await criarVinculo(token, { nome: 'Hosp B', data_ancora: new Date(Date.UTC(2026, 0, 5, 10, 0)).toISOString() });
+  await criarVinculo(token, { nome: 'Hosp B', data_ancora: new Date(Date.UTC(2026, 0, 5, 10, 0)).toISOString() });
   // vA e vB se sobrepõem em 05/01 07:00-19:00. Tentar criar extra em vA na mesma janela vai conflitar com vB.
   const res = await request(app).post('/api/plantoes/extra').set(authHeader(token)).send({
     vinculo_id: vA.id, data: '2026-01-05', hora_inicio: '08:00', hora_fim: '10:00', valor_centavos: 50000,

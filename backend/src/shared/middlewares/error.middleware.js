@@ -29,7 +29,7 @@ function errorMiddleware(err, req, res, next) {
   }
 
   // Erro inesperado
-  // eslint-disable-next-line no-console
+   
   console.error('[error]', err);
   const mensagem =
     env.NODE_ENV === 'production'

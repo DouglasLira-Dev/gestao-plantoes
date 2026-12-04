@@ -148,11 +148,6 @@ function plantaoBancoParaItem(p, vinculo, fuso) {
   };
 }
 
-/** Duas Datas representam o mesmo instante (ms)? */
-function mesmoInstante(a, b) {
-  return a.getTime() === b.getTime();
-}
-
 /**
  * Detecta sobreposição entre dois plantões (timestamps absolutos).
  * Encostamento exato (fim == início) NÃO é sobreposição.

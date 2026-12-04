@@ -6,7 +6,6 @@ const {
   request,
   limparBanco,
   registrarUsuario,
-  login,
   authHeader,
   criarUsuarioELogar,
   prisma,

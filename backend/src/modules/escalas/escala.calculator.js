@@ -134,7 +134,6 @@ function calcularPorDiasSemana(entrada) {
   const { dias_semana, hora_inicio, hora_fim, mes, fuso_horario } = entrada;
   const inicioMs = inicioDoMes(mes, fuso_horario);
   const fimMs = fimDoMes(mes, fuso_horario);
-  const [hI, mI] = hora_inicio.split(":").map(Number);
   const [hF, mF] = hora_fim.split(":").map(Number);
 
   const resultado = [];

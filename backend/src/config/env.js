@@ -31,7 +31,7 @@ if (!parsed.success) {
   const detalhes = parsed.error.issues
     .map((issue) => `  - ${issue.path.join('.')}: ${issue.message}`)
     .join('\n');
-  // eslint-disable-next-line no-console
+   
   console.error(
     `[env] Variáveis de ambiente inválidas:\n${detalhes}\n` +
       `[env] Verifique o arquivo .env (use .env.example como base).`
