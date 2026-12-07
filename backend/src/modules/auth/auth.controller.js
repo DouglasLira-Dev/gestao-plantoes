@@ -11,7 +11,7 @@ function opcoesCookieRefresh() {
   return {
     httpOnly: true,
     secure: env.NODE_ENV === 'production',
-    sameSite: 'strict',
+    sameSite: env.NODE_ENV === 'production' ? 'none' : 'lax',
     path: REFRESH_COOKIE_PATH,
     maxAge: SETE_DIAS_MS,
   };

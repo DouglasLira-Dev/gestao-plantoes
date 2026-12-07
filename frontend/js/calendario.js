@@ -457,7 +457,8 @@ async function init() {
   });
 
   mesAtual = obterMesAtual();
-  await Promise.all([carregarVinculos(), carregarMes()]);
+  await carregarVinculos();
+  await carregarMes();
 }
 
 document.addEventListener("DOMContentLoaded", init);
