@@ -16,7 +16,6 @@
  */
 async function apiFetch(path, options = {}) {
   const { method = "GET", body, headers = {}, _retry = false } = options;
-
   const url = `${API_BASE_URL}${path}`;
 
   const finalHeaders = { ...headers };
@@ -29,12 +28,30 @@ async function apiFetch(path, options = {}) {
     finalHeaders["Authorization"] = `Bearer ${token}`;
   }
 
-  const res = await fetch(url, {
-    method,
-    headers: finalHeaders,
-    credentials: "include",
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-  });
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 20000);
+
+  let res;
+  try {
+    res = await fetch(url, {
+      method,
+      headers: finalHeaders,
+      credentials: "include",
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+      signal: controller.signal,
+    });
+    clearTimeout(timeoutId);
+  } catch (err) {
+    clearTimeout(timeoutId);
+    if (err.name === "AbortError") {
+      throw {
+        status: 408,
+        code: "TIMEOUT",
+        message: "A requisição demorou muito. Tente novamente.",
+      };
+    }
+    throw err;
+  }
 
   // Sucesso
   if (res.ok) {
